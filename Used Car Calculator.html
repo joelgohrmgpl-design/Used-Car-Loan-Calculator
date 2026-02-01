@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Used Car Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d6efd">
+
+<style>
+    body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial;
+        background: #f1f3f6;
+    }
+    .app {
+        max-width: 420px;
+        margin: auto;
+        min-height: 100vh;
+        background: #fff;
+        padding: 20px;
+    }
+    header {
+        text-align: center;
+        padding-bottom: 20px;
+    }
+    header h1 {
+        margin: 0;
+        font-size: 22px;
+        color: #0d6efd;
+    }
+    header p {
+        margin-top: 5px;
+        font-size: 13px;
+        color: #666;
+    }
+    label {
+        font-weight: 600;
+        margin-top: 15px;
+        display: block;
+        font-size: 14px;
+    }
+    input, select {
+        width: 100%;
+        padding: 12px;
+        font-size: 15px;
+        margin-top: 6px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
+    .row {
+        display: flex;
+        gap: 10px;
+    }
+    .result {
+        margin-top: 25px;
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+    }
+    .amount {
+        font-size: 22px;
+        color: #0d6efd;
+        font-weight: bold;
+    }
+    .info {
+        font-size: 13px;
+        margin-top: 6px;
+        color: #555;
+    }
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+    <h1>Royal Motor Grandeur</h1>
+    <p>Used Car Calculator</p>
+</header>
+
+<label>Car Price / Loan Amount ($)</label>
+<input type="number" id="loanAmount">
+
+<label>Downpayment ($)</label>
+<input type="number" id="downpayment">
+
+<label>Interest Rate (%)</label>
+<input type="number" step="0.01" id="interestRate">
+
+<label>Balance COE Period</label>
+<div class="row">
+    <input type="number" id="years" placeholder="Years">
+    <input type="number" id="months" placeholder="Months">
+</div>
+
+<label>Car Type</label>
+<select id="carType">
+    <option value="1">PARF Car (−1 Month)</option>
+    <option value="3">COE Car (−3 Months)</option>
+</select>
+
+<div class="result" id="result" style="display:none;">
+    <div class="amount" id="monthly"></div>
+    <div class="info" id="monthsLeft"></div>
+    <div class="info" id="tenure"></div>
+</div>
+
+</div>
+
+<script>
+const inputs = document.querySelectorAll("input, select");
+inputs.forEach(el => el.addEventListener("input", calculateLoan));
+
+function calculateLoan() {
+    let price = parseFloat(loanAmount.value);
+    let down = parseFloat(downpayment.value) || 0;
+    let rate = parseFloat(interestRate.value) / 100;
+    let y = parseInt(years.value) || 0;
+    let m = parseInt(months.value) || 0;
+    let minus = parseInt(carType.value);
+
+    let totalMonths = (y * 12) + m;
+
+    if (!price || !rate || totalMonths <= minus || down >= price) {
+        document.getElementById("result").style.display = "none";
+        return;
+    }
+
+    let adjustedMonths = totalMonths - minus;
+    let netLoan = price - down;
+
+    let totalInterest = netLoan * rate / 12 * adjustedMonths;
+    let monthly = Math.ceil((totalInterest + netLoan) / adjustedMonths);
+
+    let showYears = Math.floor(adjustedMonths / 12);
+    let showMonths = adjustedMonths % 12;
+
+    document.getElementById("result").style.display = "block";
+    document.getElementById("monthly").innerText = "$" + monthly + " / month";
+    document.getElementById("monthsLeft").innerText =
+        "Total Months Left: " + adjustedMonths + " months";
+    document.getElementById("tenure").innerText =
+        "Loan Tenure: " + showYears + " year(s) " + showMonths + " month(s)";
+}
+</script>
+
+</body>
+</html>
